@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les échecs un mystère</title>
+    <style>
+        /* ==================== DESIGN SYSTEM DARK / GOLD ==================== */
+        :root {
+            --bg-main: #0e1015;
+            --bg-card: #171a22;
+            --bg-panel: #1f2430;
+            --bg-input: #0b0d12;
+            --gold: #d4af37;
+            --gold-light: #e9cc6a;
+            --gold-dim: rgba(212, 175, 55, 0.25);
+            --text: #f5efe6;
+            --text-muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.1);
+            --border-gold: rgba(212, 175, 55, 0.45);
+            --danger: #ef4444;
+            --success: #10b981;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-serif: Georgia, Cambria, 'Times New Roman', serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, select, input {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* ==================== NAVIGATION FIXE ==================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 9990;
+            background: rgba(14, 16, 21, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: #0e1015;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
+        }
+
+        .brand-title {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.05rem;
+            line-height: 1.1;
+            display: block;
+        }
+
+        .brand-sub {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--gold);
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            width: 220px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            padding: 6px;
+            z-index: 9995;
+        }
+
+        .dropdown-menu button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: block;
+        }
+
+        .dropdown-menu button:hover {
+            background: var(--gold-dim);
+            color: var(--gold-light);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--border-gold);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #0e1015;
+            border-color: var(--gold);
+        }
+
+        .btn-gold:hover {
+            background: var(--gold-light);
+            border-color: var(--gold-light);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .elo-pill {
+            background: var(--gold-dim);
+            color: var(--gold-light);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .burger-btn {
+            display: none;
+            position: relative;
+            z-index: 9999;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            color: var(--gold);
+            font-size: 22px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-gold);
+            padding: 14px 16px 20px;
+            z-index: 9999;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-menu a,
+        .mobile-menu button {
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mobile-menu a:hover,
+        .mobile-menu button:hover {
+            border-color: var(--border-gold);
+            color: var(--gold-light);
+        }
+
+        /* ==================== SECTIONS ==================== */
+        section {
+            padding: 40px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-eyebrow {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--gold);
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 6px 0 0;
+        }
+
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        select, input[type="text"] {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        /* ==================== LAYOUT JOUER ==================== */
+        .play-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .board-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .player-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 2px;
+            font-size: 0.85rem;
+        }
+
+        .captured-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .captured-pieces {
+            font-size: 1.05rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .adv-badge {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .turn-pill {
+            color: var(--gold-light);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .clock {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            min-width: 78px;
+            text-align: center;
+        }
+
+        .clock.active {
+            border-color: var(--gold);
+            background: #231f14;
+            color: var(--gold-light);
+        }
+
+        .clock.low-time {
+            border-color: var(--danger);
+            background: rgba(127, 29, 29, 0.55);
+            color: #fecaca;
+        }
+
+        /* ==================== ÉCHIQUIER 8x8 (VISIBILITÉ GARANTIE) ==================== */
+        #board-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            min-width: 280px;
+            min-height: 280px;
+            aspect-ratio: 1 / 1;
+            display: block;
+            margin: 0 auto;
+            padding: 10px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #252a36, #101319);
+            border: 2px solid var(--border-gold);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        #board {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-rows: repeat(8, minmax(0, 1fr));
+            border-radius: 8px;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .square {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .square.light { background-color: #f0d9b5; }
+        .square.dark  { background-color: #b58863; }
+
+        .square.last-move.light { background-color: #e8d27a; }
+        .square.last-move.dark  { background-color: #c5a245; }
+
+        .square.selected {
+            box-shadow: inset 0 0 0 3px #0e1015, inset 0 0 0 6px var(--gold);
+            background-color: #e4c766 !important;
+        }
+
+        .square.in-check {
+            background: radial-gradient(circle, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%) !important;
+        }
+
+        .coord-rank {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            line-height: 1;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .coord-file {
+            position: absolute;
+            bottom: 2px;
+            right: 3px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            line-height: 1;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .square.light .coord-rank,
+        .square.light .coord-file { color: #784f30; }
+        .square.dark .coord-rank,
+        .square.dark .coord-file  { color: #f6e7cb; }
+
+        .piece {
+            position: relative;
+            z-index: 2;
+            width: 82%;
+            height: 82%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .piece svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        .piece.white svg {
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+        }
+
+        .piece.black svg {
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+        }
+
+        .piece-icon-rule {
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .piece-icon-rule svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hint-move::after {
+            content: '';
+            position: absolute;
+            z-index: 3;
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background: rgba(14, 16, 21, 0.45);
+            border: 2px solid rgba(255, 253, 247, 0.8);
+            pointer-events: none;
+        }
+
+        .hint-capture::after {
+            content: '';
+            position: absolute;
+            z-index: 3;
+            inset: 6%;
+            border-radius: 50%;
+            border: 4px solid rgba(185, 28, 28, 0.9);
+            pointer-events: none;
+        }
+
+        .hint-castle::after {
+            content: '';
+            position: absolute;
+            z-index: 4;
+            width: 36%;
+            height: 36%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fde047, #d4af37);
+            border: 2px solid #0e1015;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.95);
+            pointer-events: none;
+        }
+
+        /* Overlay fin de partie */
+        .gameover-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            border-radius: 14px;
+            background: rgba(14, 16, 21, 0.86);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .gameover-card {
+            width: 100%;
+            max-width: 320px;
+            background: var(--bg-card);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .gameover-icon {
+            font-size: 2.5rem;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .gameover-title {
+            font-family: var(--font-serif);
+            font-size: 1.35rem;
+            color: var(--gold-light);
+            margin: 0 0 6px;
+        }
+
+        .gameover-sub {
+            font-size: 0.9rem;
+            color: var(--text);
+            margin: 0 0 12px;
+        }
+
+        .gameover-elo {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .gameover-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .board-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-width: 520px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Banners */
+        .banner {
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-gold);
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--gold-light);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .banner.danger {
+            background: rgba(153, 27, 27, 0.4);
+            border-color: var(--danger);
+            color: #fecaca;
+        }
+
+        /* ==================== PANNEAU LATÉRAL ==================== */
+        .side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .card-gold {
+            border-color: var(--border-gold);
+        }
+
+        .coach-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .coach-avatar {
+            width: 66px;
+            height: 66px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--gold);
+            background: var(--bg-input);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            text-align: center;
+        }
+
+        .coach-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 6px;
+        }
+
+        .stat-val {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-val.win { color: var(--success); }
+        .stat-val.loss { color: var(--danger); }
+
+        .stat-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .history-list {
+            max-height: 230px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            padding-right: 4px;
+        }
+
+        .history-row {
+            background: var(--bg-input);
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        /* ==================== ENTRAÎNEURS ==================== */
+        .coaches-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .coach-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.15s ease;
+        }
+
+        .coach-card:hover {
+            border-color: var(--border-gold);
+        }
+
+        .coach-photo-box {
+            width: 100%;
+            height: 170px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--bg-input);
+            border: 1px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .coach-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+
+        .coach-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .coach-name {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 0.92rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .coach-elo {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .coach-style {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .coach-photo-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .btn-xs {
+            padding: 5px 8px;
+            font-size: 0.72rem;
+            border-radius: 7px;
+        }
+
+        /* ==================== TOURNOIS ==================== */
+        .tabs-bar {
+            display: inline-flex;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            border: 0;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--gold);
+            color: #0e1015;
+        }
+
+        .tournaments-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .bracket-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            align-items: center;
+        }
+
+        .round-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .round-title {
+            text-align: center;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .match-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .match-card.current {
+            background: #231f14;
+            border-color: var(--gold);
+        }
+
+        .match-player {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-player.winner {
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .match-divider {
+            height: 1px;
+            background: var(--border);
+        }
+
+        .palmares-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        /* ==================== RÈGLES & OUVERTURES ==================== */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .openings-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        /* ==================== MODALE PROFIL ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-gold);
+            padding: 22px 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1024px) {
+            .play-grid {
+                grid-template-columns: 1fr;
+            }
+            .coaches-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .openings-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .burger-btn {
+                display: inline-flex;
+            }
+            .tournaments-cards,
+            .bracket-grid,
+            .rules-grid,
+            .palmares-stats {
+                grid-template-columns: 1fr;
+            }
+            .coaches-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .board-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .coaches-grid,
+            .openings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== NAVIGATION FIXE ==================== -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#jouer" class="brand">
+                <span class="brand-logo">♔</span>
+                <span>
+                    <span class="brand-title">Les échecs un mystère</span>
+                    <span class="brand-sub">Académie &amp; Tournois</span>
+                </span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#jouer">Jouer</a>
+                <a href="#entraineurs">Entraîneurs</a>
+                <a href="#tournois">Tournois</a>
+                <a href="#regles">Règles</a>
+                <div class="dropdown">
+                    <button type="button" id="plus-menu-btn" class="btn" aria-expanded="false">Plus ▾</button>
+                    <div id="plus-dropdown" class="dropdown-menu hidden">
+                        <button type="button" id="plus-flip-btn">↻ Retourner l'échiquier</button>
+                        <button type="button" id="plus-reset-tourneys-btn">🏆 Réinitialiser tournois</button>
+                        <button type="button" id="plus-refresh-photos-btn">📷 Recharger photos</button>
+                    </div>
+                </div>
+                <button type="button" id="open-profile-desktop" class="btn" style="border-color: var(--border-gold); color: var(--gold-light);">
+                    Profil <span id="nav-elo-badge" class="elo-pill">1200</span>
+                </button>
+            </nav>
+
+            <button type="button" id="mobile-menu-btn" class="burger-btn" aria-label="Menu" aria-expanded="false">☰</button>
+        </div>
+
+        <div id="mobile-menu" class="mobile-menu hidden">
+            <a href="#jouer" class="mobile-nav-link">Jouer</a>
+            <a href="#entraineurs" class="mobile-nav-link">Entraîneurs</a>
+            <a href="#tournois" class="mobile-nav-link">Tournois</a>
+            <a href="#regles" class="mobile-nav-link">Règles</a>
+            <button type="button" id="open-profile-mobile">Profil Elo (<span id="mobile-elo-badge">1200</span>)</button>
+        </div>
+    </header>
+
+    <!-- ==================== SECTION 1 : JOUER & ÉCHIQUIER ==================== -->
+    <section id="jouer">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <p class="section-eyebrow">Plateau 8×8 Officiel</p>
+                    <h1 class="section-title">Jouer aux Échecs</h1>
+                </div>
+                <div class="controls-row">
+                    <select id="game-mode" aria-label="Mode de jeu">
+                        <option value="ai" selected>Mode : Contre l'IA</option>
+                        <option value="pvp">Mode : 2 Joueurs</option>
+                    </select>
+                    <select id="ai-difficulty" aria-label="Niveau IA">
+                        <option value="beginner">IA : Débutant</option>
+                        <option value="intermediate" selected>IA : Intermédiaire</option>
+                        <option value="advanced">IA : Avancé</option>
+                        <option value="extreme">IA : Extrême</option>
+                    </select>
+                    <select id="time-control" aria-label="Cadence">
+                        <option value="180+0">⏱ 3+0</option>
+                        <option value="300+0">⏱ 5+0</option>
+                        <option value="600+0" selected>⏱ 10+0</option>
+                        <option value="900+10">⏱ 15+10</option>
+                    </select>
+                    <button type="button" id="toggle-clock-btn" class="btn">⏸ Pause</button>
+                </div>
+            </div>
+
+            <!-- Bandeau Match de Tournoi -->
+            <div id="tournament-match-badge" class="banner hidden">
+                <span id="tournament-match-badge-text">🏆 Match de Tournoi</span>
+                <div class="controls-row">
+                    <button type="button" id="resign-tourney-match-btn" class="btn btn-danger btn-xs">Abandonner le match</button>
+                    <a href="#tournois" class="btn btn-xs">Voir le tableau</a>
+                </div>
+            </div>
+
+            <!-- Bandeau Statut (Échec / Mat / Pat / Temps) -->
+            <div id="status-banner" class="banner hidden">
+                <span id="status-text"></span>
+                <button type="button" id="status-new-game" class="btn btn-gold btn-xs">Rejouer</button>
+            </div>
+
+            <div class="play-grid">
+                <!-- Colonne Échiquier -->
+                <div class="board-column">
+                    <div class="player-bar">
+                        <div class="captured-row">
+                            <span id="top-captured" class="captured-pieces"></span>
+                            <span id="top-advantage" class="adv-badge"></span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="turn-indicator" class="turn-pill">À vous de jouer (Blancs)</span>
+                            <div id="top-clock" class="clock">10:00</div>
+                        </div>
+                    </div>
+
+                    <div id="board-wrapper">
+                        <div id="board" aria-label="Échiquier 8 par 8"></div>
+                        <div id="gameover-overlay" class="gameover-overlay hidden">
+                            <div class="gameover-card">
+                                <div id="gameover-icon" class="gameover-icon">♔</div>
+                                <h3 id="gameover-title" class="gameover-title">Échec et mat !</h3>
+                                <p id="gameover-subtitle" class="gameover-sub"></p>
+                                <div id="gameover-elo" class="gameover-elo"></div>
+                                <div class="gameover-actions">
+                                    <button type="button" id="overlay-new-game-btn" class="btn btn-gold">Nouvelle partie</button>
+                                    <a href="#tournois" id="overlay-tourney-link" class="btn hidden">Voir le tableau du tournoi</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="player-bar">
+                        <div class="captured-row">
+                            <span id="bottom-captured" class="captured-pieces"></span>
+                            <span id="bottom-advantage" class="adv-badge"></span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Roque : pastille dorée</span>
+                            <div id="bottom-clock" class="clock active">10:00</div>
+                        </div>
+                    </div>
+
+                    <div class="board-actions">
+                        <button type="button" id="new-game-btn" class="btn btn-gold">Nouvelle partie</button>
+                        <button type="button" id="undo-btn" class="btn">↶ Annuler</button>
+                        <button type="button" id="flip-board-btn" class="btn">↻ Retourner</button>
+                        <button type="button" id="resign-btn" class="btn btn-danger">⚑ Abandonner</button>
+                    </div>
+                </div>
+
+                <!-- Colonne Panneau Adversaire & Historique -->
+                <div class="side-column">
+                    <div id="coach-banner" class="card card-gold coach-banner">
+                        <div class="coach-avatar">
+                            <img id="banner-coach-img" src="" alt="Entraîneur" referrerpolicy="no-referrer" loading="eager" class="hidden">
+                            <span id="banner-coach-placeholder">GM</span>
+                        </div>
+                        <div style="min-width:0; flex:1;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                                <strong id="banner-coach-name" style="font-family:var(--font-serif); font-size:1.05rem;">Magnus Carlsen</strong>
+                                <span id="banner-coach-elo" class="elo-pill">Elo 2830</span>
+                                <span id="thinking-badge" class="elo-pill hidden" style="background:rgba(245,158,11,0.22); color:#fcd34d;">Réfléchit...</span>
+                            </div>
+                            <p id="banner-coach-quote" style="font-size:0.8rem; color:var(--text-muted); font-style:italic; margin:4px 0 0;"></p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="stats-grid">
+                            <div class="stat-box"><div id="quick-elo" class="stat-val">1200</div><div class="stat-label">Elo</div></div>
+                            <div class="stat-box"><div id="quick-wins" class="stat-val win">0</div><div class="stat-label">Victoires</div></div>
+                            <div class="stat-box"><div id="quick-draws" class="stat-val">0</div><div class="stat-label">Nulles</div></div>
+                            <div class="stat-box"><div id="quick-losses" class="stat-val loss">0</div><div class="stat-label">Défaites</div></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <strong style="font-family:var(--font-serif); font-size:1rem;">Historique des coups</strong>
+                            <span id="move-count" style="font-size:0.78rem; color:var(--gold); font-weight:700;">0 coup</span>
+                        </div>
+                        <div id="move-history" class="history-list"></div>
+                        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted);">
+                            <span>Droits de roque :</span>
+                            <span id="castling-rights" style="color:var(--gold-light); font-family:monospace;">O-O O-O-O | o-o o-o-o</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 2 : 10 ENTRAÎNEURS ==================== -->
+    <section id="entraineurs" style="background: rgba(23, 26, 34, 0.45);">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <p class="section-eyebrow">Grands Maîtres Mondiaux</p>
+                    <h2 class="section-title">10 Entraîneurs à Affronter</h2>
+                    <p class="section-desc">Photos réelles via l'API Wikipedia (cache localStorage) avec boutons « Réessayer » et « Importer ».</p>
+                </div>
+            </div>
+            <div id="coaches-grid" class="coaches-grid"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 3 : TOURNOIS ==================== -->
+    <section id="tournois">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <p class="section-eyebrow">Compétition Officielle</p>
+                    <h2 class="section-title">Tournois à Élimination Directe</h2>
+                    <p class="section-desc">Quarts → Demis → Finale. Progression et palmarès sauvegardés dans localStorage.</p>
+                </div>
+                <div class="tabs-bar">
+                    <button type="button" data-action="view-bracket" id="tourney-tab-bracket-btn" class="tab-btn active">Tournois &amp; Tableau</button>
+                    <button type="button" data-action="view-palmares" id="tourney-tab-palmares-btn" class="tab-btn">Palmarès</button>
+                </div>
+            </div>
+
+            <div id="tourney-view-bracket">
+                <div id="tournaments-cards" class="tournaments-cards"></div>
+
+                <div class="card card-gold">
+                    <div class="section-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+                        <div>
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                                <h3 id="active-tourney-title" style="font-family:var(--font-serif); font-size:1.35rem; margin:0;">Coupe Rapide du Mystère</h3>
+                                <span id="active-tourney-status" class="elo-pill">En cours</span>
+                            </div>
+                            <p id="active-tourney-meta" class="section-desc" style="font-size:0.8rem;">Cadence 10+0 • 8 joueurs</p>
+                        </div>
+                        <button type="button" data-action="reset-tournament" class="btn">↻ Nouveau tournoi</button>
+                    </div>
+
+                    <div id="tourney-champion-banner" class="banner hidden" style="flex-direction:column; text-align:center;">
+                        <div id="tourney-champion-text" style="font-family:var(--font-serif); font-size:1.2rem;"></div>
+                        <div id="tourney-champion-sub" style="font-size:0.82rem; color:var(--text);"></div>
+                        <div id="tourney-banner-actions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;"></div>
+                    </div>
+
+                    <div class="bracket-grid">
+                        <div class="round-col">
+                            <div class="round-title">Quarts de finale</div>
+                            <div id="bracket-qf" class="round-col"></div>
+                        </div>
+                        <div class="round-col">
+                            <div class="round-title">Demi-finales</div>
+                            <div id="bracket-sf" class="round-col"></div>
+                        </div>
+                        <div class="round-col">
+                            <div class="round-title">Finale</div>
+                            <div id="bracket-f" class="round-col"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tourney-view-palmares" class="card card-gold hidden">
+                <div class="palmares-stats">
+                    <div class="stat-box"><div id="palmares-titles" class="stat-val" style="font-size:1.8rem;">0</div><div class="stat-label">Tournois gagnés</div></div>
+                    <div class="stat-box"><div id="palmares-matches-won" class="stat-val win" style="font-size:1.8rem;">0</div><div class="stat-label">Matchs gagnés</div></div>
+                    <div class="stat-box"><div id="palmares-bonus-elo" class="stat-val" style="font-size:1.8rem;">+0</div><div class="stat-label">Bonus Elo</div></div>
+                </div>
+                <div id="palmares-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 4 : RÈGLES & OUVERTURES ==================== -->
+    <section id="regles">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <p class="section-eyebrow">Académie</p>
+                    <h2 class="section-title">Pièces, Règles &amp; Ouvertures</h2>
+                </div>
+                <div class="tabs-bar">
+                    <button type="button" data-rules-tab="pieces" class="tab-btn rules-tab-btn active">Les 6 Pièces</button>
+                    <button type="button" data-rules-tab="special" class="tab-btn rules-tab-btn">Règles Spéciales</button>
+                    <button type="button" data-rules-tab="openings" class="tab-btn rules-tab-btn">Ouvertures Célèbres</button>
+                </div>
+            </div>
+
+            <div id="tab-pieces" class="rules-grid">
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wK"></span><span class="elo-pill">Infini</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">Le Roi</h3><p class="section-desc">Se déplace d'une case dans toutes les directions et peut effectuer le roque (O-O / O-O-O).</p></div>
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wQ"></span><span class="elo-pill">9 pts</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">La Dame</h3><p class="section-desc">Combine la puissance de la Tour et du Fou sur les lignes, colonnes et diagonales.</p></div>
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wR"></span><span class="elo-pill">5 pts</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">La Tour</h3><p class="section-desc">Se déplace en ligne droite horizontalement et verticalement.</p></div>
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wB"></span><span class="elo-pill">3 pts</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">Le Fou</h3><p class="section-desc">Glisse en diagonale sur les cases de même couleur.</p></div>
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wN"></span><span class="elo-pill">3 pts</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">Le Cavalier</h3><p class="section-desc">Saute en « L » et peut passer par-dessus les autres pièces.</p></div>
+                <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="piece-icon-rule" data-piece-svg="wP"></span><span class="elo-pill">1 pt</span></div><h3 style="font-family:var(--font-serif);margin:8px 0 4px;">Le Pion</h3><p class="section-desc">Avance d'une case (ou deux au départ), capture en diagonale et se promeut en Dame.</p></div>
+            </div>
+
+            <div id="tab-special" class="rules-grid hidden">
+                <div class="card card-gold"><h3 style="font-family:var(--font-serif);color:var(--gold-light);margin:0 0 6px;">Le Roque (O-O / O-O-O)</h3><p class="section-desc">Met le Roi à l'abri et active la Tour. Interdit si le Roi est en échec ou traverse une case attaquée.</p></div>
+                <div class="card card-gold"><h3 style="font-family:var(--font-serif);color:var(--gold-light);margin:0 0 6px;">Prise en Passant</h3><p class="section-desc">Permet de capturer un pion adverse venant d'avancer de deux cases juste à côté du vôtre.</p></div>
+                <div class="card card-gold"><h3 style="font-family:var(--font-serif);color:var(--gold-light);margin:0 0 6px;">Promotion en Dame</h3><p class="section-desc">Tout pion atteignant la dernière rangée est automatiquement promu en Dame.</p></div>
+            </div>
+
+            <div id="tab-openings" class="openings-grid hidden">
+                <div class="card"><div class="section-eyebrow">1. e4 e5</div><h3 style="font-family:var(--font-serif);margin:6px 0;">Partie Italienne</h3><p class="section-desc">Développement rapide des pièces et pression immédiate sur f7.</p></div>
+                <div class="card"><div class="section-eyebrow">1. e4 c5</div><h3 style="font-family:var(--font-serif);margin:6px 0;">Défense Sicilienne</h3><p class="section-desc">Réponse asymétrique idéale pour jouer le gain avec les Noirs.</p></div>
+                <div class="card"><div class="section-eyebrow">1. e4 e6</div><h3 style="font-family:var(--font-serif);margin:6px 0;">Défense Française</h3><p class="section-desc">Chaîne de pions robuste et contre-attaque structurée sur le centre.</p></div>
+                <div class="card"><div class="section-eyebrow">1. d4 d5 2. c4</div><h3 style="font-family:var(--font-serif);margin:6px 0;">Gambit Dame</h3><p class="section-desc">Dispute immédiatement le contrôle du centre dès le deuxième coup.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-inner">
+            <strong style="font-family:var(--font-serif); color:var(--text);">♔ Les échecs un mystère</strong>
+            <span>© <span id="footer-year">2026</span> — Échiquier, Pendule, IA, 10 Entraîneurs &amp; Tournois.</span>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE PROFIL ==================== -->
+    <div id="profile-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin:0;">Profil Elo</h3>
+                <button type="button" id="close-profile-modal" class="btn btn-xs">✕</button>
+            </div>
+            <div>
+                <label for="profile-name-input" style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pseudo</label>
+                <input id="profile-name-input" type="text" maxlength="24" style="width:100%;">
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box"><div id="profile-elo-val" class="stat-val">1200</div><div class="stat-label">Elo</div></div>
+                <div class="stat-box"><div id="profile-wins-val" class="stat-val win">0</div><div class="stat-label">Victoires</div></div>
+                <div class="stat-box"><div id="profile-draws-val" class="stat-val">0</div><div class="stat-label">Nulles</div></div>
+                <div class="stat-box"><div id="profile-losses-val" class="stat-val loss">0</div><div class="stat-label">Défaites</div></div>
+            </div>
+            <div id="profile-history-list" class="history-list" style="max-height:140px;"></div>
+            <div style="display:flex; justify-content:flex-end;">
+                <button type="button" id="save-profile-btn" class="btn btn-gold">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ==================== DONNÉES ==================== */
+        const COACHES = [
+            { id: 'carlsen', name: 'Magnus Carlsen', elo: 2830, style: 'Universel', aiLevel: 'extreme', wiki: 'Magnus_Carlsen', quote: 'La précision dans les finales révèle le vrai mystère.' },
+            { id: 'kasparov', name: 'Garry Kasparov', elo: 2812, style: 'Dynamique', aiLevel: 'extreme', wiki: 'Garry_Kasparov', quote: 'L\'initiative est l\'oxygène de l\'échiquier.' },
+            { id: 'fischer', name: 'Bobby Fischer', elo: 2785, style: 'Tactique', aiLevel: 'advanced', wiki: 'Bobby_Fischer', quote: 'J\'aime les coups qui font mal.' },
+            { id: 'morphy', name: 'Paul Morphy', elo: 2720, style: 'Gambits', aiLevel: 'advanced', wiki: 'Paul_Morphy', quote: 'Développez vos pièces avant de chercher la gloire.' },
+            { id: 'capablanca', name: 'José Capablanca', elo: 2740, style: 'Positionnel', aiLevel: 'advanced', wiki: 'José_Raúl_Capablanca', quote: 'Évitez les complications inutiles.' },
+            { id: 'tal', name: 'Mikhaïl Tal', elo: 2760, style: 'Sacrifices', aiLevel: 'extreme', wiki: 'Mikhail_Tal', quote: 'Il existe deux types de sacrifices : les corrects et les miens.' },
+            { id: 'polgar', name: 'Judit Polgár', elo: 2735, style: 'Offensif', aiLevel: 'advanced', wiki: 'Judit_Polgár', quote: 'N\'ayez jamais peur d\'attaquer le Roi.' },
+            { id: 'nakamura', name: 'Hikaru Nakamura', elo: 2795, style: 'Rapide', aiLevel: 'extreme', wiki: 'Hikaru_Nakamura', quote: 'Chaque seconde compte quand le drapeau tremble.' },
+            { id: 'anand', name: 'Viswanathan Anand', elo: 2775, style: 'Intuition', aiLevel: 'advanced', wiki: 'Viswanathan_Anand', quote: 'La clarté d\'esprit bat la force brute.' },
+            { id: 'botvinnik', name: 'Mikhaïl Botvinnik', elo: 2730, style: 'Stratégie', aiLevel: 'intermediate', wiki: 'Mikhail_Botvinnik', quote: 'Préparez chaque bataille avant le premier coup.' }
+        ];
+
+        const TOURNAMENTS = [
+            { id: 'coupe_rapide', name: 'Coupe Rapide du Mystère', icon: '🏆', cadenceLabel: '10+0', cadenceValue: '600+0', difficulty: 'intermediate', trophy: 'Couronne d\'Or', bonusElo: 45, opponents: ['botvinnik', 'morphy', 'capablanca', 'anand', 'polgar', 'fischer', 'tal'] },
+            { id: 'arene_eclair', name: 'Arène Éclair de Casablanca', icon: '⚡', cadenceLabel: '3+0', cadenceValue: '180+0', difficulty: 'advanced', trophy: 'Foudre d\'Ébène', bonusElo: 65, opponents: ['nakamura', 'tal', 'kasparov', 'polgar', 'fischer', 'anand', 'carlsen'] },
+            { id: 'grand_tournoi', name: 'Grand Tournoi des Légendes', icon: '👑', cadenceLabel: '15+10', cadenceValue: '900+10', difficulty: 'extreme', trophy: 'Sceptre Suprême', bonusElo: 95, opponents: ['carlsen', 'kasparov', 'fischer', 'capablanca', 'tal', 'nakamura', 'anand'] }
+        ];
+
+        const ROUND_LABELS = ['Quarts de finale', 'Demi-finales', 'Finale'];
+        const PLAYER_ID = 'player';
+        const GLYPHS = {
+            wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+            bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+        };
+        const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+        const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+        /* ==================== PIÈCES SVG PLEINES ==================== */
+        function getPieceSVG(code) {
+            const color = code[0];
+            const type = code[1];
+            const isWhite = color === 'w';
+            const fill = isWhite ? '#f8efd4' : '#1b1f29';
+            const stroke = isWhite ? '#2a2112' : '#e6c667';
+            const accent = '#d4af37';
+
+            const bodies = {
+                P: '<circle cx="25" cy="15.5" r="6.8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>' +
+                   '<path d="M16 40.5C17.5 32 20.5 26 25 24C29.5 26 32.5 32 34 40.5Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<rect x="12.5" y="40" width="25" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>',
+                R: '<path d="M13 13H18V17.5H22.5V13H27.5V17.5H32V13H37V22.5L33 25.5L34.5 40H15.5L17 25.5L13 22.5Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<rect x="11.5" y="40" width="27" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>',
+                N: '<path d="M15.5 40.5L17.5 29.5C14 28.5 12 26 12.5 22.5C13 18.5 17.5 15.5 21 12.5L22.5 9.5L26.5 12.5C32.5 13.5 36.5 18.5 36.5 26.5C36.5 32.5 34.5 36.5 33.5 40.5Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<circle cx="20.5" cy="19.5" r="1.7" fill="' + accent + '"/>' +
+                   '<rect x="12" y="40" width="26" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>',
+                B: '<circle cx="25" cy="10.5" r="3.4" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.8"/>' +
+                   '<path d="M25 14C18 19.5 15.5 26.5 17.5 34L14.5 40.5H35.5L32.5 34C34.5 26.5 32 19.5 25 14Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<path d="M21 25.5L29 21.5" stroke="' + accent + '" stroke-width="2" stroke-linecap="round"/>' +
+                   '<rect x="12" y="40" width="26" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>',
+                Q: '<circle cx="11.5" cy="17.5" r="2.6" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+                   '<circle cx="18.2" cy="13.5" r="2.6" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+                   '<circle cx="25" cy="11.5" r="3" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+                   '<circle cx="31.8" cy="13.5" r="2.6" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+                   '<circle cx="38.5" cy="17.5" r="2.6" fill="' + accent + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+                   '<path d="M12.5 20L17.5 34.5L15 40.5H35L32.5 34.5L37.5 20L30.5 27.5L25 16L19.5 27.5Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<rect x="11.5" y="40" width="27" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>',
+                K: '<path d="M25 8.5V16.5M21.5 12H28.5" stroke="' + accent + '" stroke-width="2.6" stroke-linecap="round"/>' +
+                   '<path d="M16.5 40.5L15.5 26.5C13 24.5 13 20.5 16 18.8C19 17.2 22.5 18.5 25 22C27.5 18.5 31 17.2 34 18.8C37 20.5 37 24.5 34.5 26.5L33.5 40.5Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                   '<rect x="11.5" y="40" width="27" height="5.5" rx="2.2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>'
+            };
+
+            return '<svg viewBox="0 0 50 50" aria-hidden="true">' + (bodies[type] || bodies.P) + '</svg>';
+        }
+
+        /* ==================== MOTEUR D'ÉCHECS ==================== */
+        function inBounds(r, c) {
+            return r >= 0 && r < 8 && c >= 0 && c < 8;
+        }
+
+        function cloneBoard(board) {
+            return board.map(function (row) { return row.slice(); });
+        }
+
+        function findKing(board, color) {
+            const target = color + 'K';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (board[r][c] === target) return [r, c];
+                }
+            }
+            return null;
+        }
+
+        function isSquareAttacked(board, r, c, byColor) {
+            const pawnDir = byColor === 'w' ? 1 : -1;
+            const pr = r + pawnDir;
+            if (inBounds(pr, c - 1) && board[pr][c - 1] === byColor + 'P') return true;
+            if (inBounds(pr, c + 1) && board[pr][c + 1] === byColor + 'P') return true;
+
+            const kOff = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+            for (let i = 0; i < kOff.length; i++) {
+                const nr = r + kOff[i][0], nc = c + kOff[i][1];
+                if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+            }
+
+            const kingOff = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+            for (let i = 0; i < kingOff.length; i++) {
+                const nr = r + kingOff[i][0], nc = c + kingOff[i][1];
+                if (inBounds(nr, nc) && board[nr][nc] === byColor + 'K') return true;
+            }
+
+            const diagDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+            for (let i = 0; i < diagDirs.length; i++) {
+                let nr = r + diagDirs[i][0], nc = c + diagDirs[i][1];
+                while (inBounds(nr, nc)) {
+                    const p = board[nr][nc];
+                    if (p) {
+                        if (p === byColor + 'B' || p === byColor + 'Q') return true;
+                        break;
+                    }
+                    nr += diagDirs[i][0];
+                    nc += diagDirs[i][1];
+                }
+            }
+
+            const lineDirs = [[-1,0],[1,0],[0,-1],[0,1]];
+            for (let i = 0; i < lineDirs.length; i++) {
+                let nr = r + lineDirs[i][0], nc = c + lineDirs[i][1];
+                while (inBounds(nr, nc)) {
+                    const p = board[nr][nc];
+                    if (p) {
+                        if (p === byColor + 'R' || p === byColor + 'Q') return true;
+                        break;
+                    }
+                    nr += lineDirs[i][0];
+                    nc += lineDirs[i][1];
+                }
+            }
+            return false;
+        }
+
+        function isInCheck(board, color) {
+            const kp = findKing(board, color);
+            if (!kp) return false;
+            return isSquareAttacked(board, kp[0], kp[1], color === 'w' ? 'b' : 'w');
+        }
+
+        function applyMoveToSnapshot(snap, move) {
+            const board = cloneBoard(snap.board);
+            const castling = { wK: snap.castling.wK, wQ: snap.castling.wQ, bK: snap.castling.bK, bQ: snap.castling.bQ };
+            const fr = move.from[0], fc = move.from[1];
+            const tr = move.to[0], tc = move.to[1];
+            const piece = board[fr][fc];
+            const color = piece[0];
+            let enPassant = null;
+
+            board[tr][tc] = move.promo ? color + move.promo : piece;
+            board[fr][fc] = null;
+
+            if (move.enPassant) board[fr][tc] = null;
+            if (move.castle === 'K') {
+                board[fr][5] = board[fr][7];
+                board[fr][7] = null;
+            } else if (move.castle === 'Q') {
+                board[fr][3] = board[fr][0];
+                board[fr][0] = null;
+            }
+
+            if (piece === 'wP' && fr === 6 && tr === 4) enPassant = [5, fc];
+            if (piece === 'bP' && fr === 1 && tr === 3) enPassant = [2, fc];
+
+            if (piece === 'wK') { castling.wK = false; castling.wQ = false; }
+            if (piece === 'bK') { castling.bK = false; castling.bQ = false; }
+            if ((fr === 7 && fc === 7) || (tr === 7 && tc === 7)) castling.wK = false;
+            if ((fr === 7 && fc === 0) || (tr === 7 && tc === 0)) castling.wQ = false;
+            if ((fr === 0 && fc === 7) || (tr === 0 && tc === 7)) castling.bK = false;
+            if ((fr === 0 && fc === 0) || (tr === 0 && tc === 0)) castling.bQ = false;
+
+            return { board: board, turn: color === 'w' ? 'b' : 'w', castling: castling, enPassant: enPassant };
+        }
+
+        function getLegalMoves(board, turn, castling, enPassant) {
+            const pseudo = [];
+            const opp = turn === 'w' ? 'b' : 'w';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (!p || p[0] !== turn) continue;
+                    const type = p[1];
+
+                    if (type === 'P') {
+                        const dir = turn === 'w' ? -1 : 1;
+                        const startRow = turn === 'w' ? 6 : 1;
+                        const promoRow = turn === 'w' ? 0 : 7;
+                        const r1 = r + dir;
+                        if (inBounds(r1, c) && !board[r1][c]) {
+                            pseudo.push({ from: [r, c], to: [r1, c], promo: r1 === promoRow ? 'Q' : null });
+                            const r2 = r + dir * 2;
+                            if (r === startRow && !board[r2][c]) pseudo.push({ from: [r, c], to: [r2, c] });
+                        }
+                        const dcs = [-1, 1];
+                        for (let i = 0; i < dcs.length; i++) {
+                            const nc = c + dcs[i];
+                            if (!inBounds(r1, nc)) continue;
+                            if (board[r1][nc] && board[r1][nc][0] === opp) {
+                                pseudo.push({ from: [r, c], to: [r1, nc], promo: r1 === promoRow ? 'Q' : null });
+                            } else if (enPassant && enPassant[0] === r1 && enPassant[1] === nc) {
+                                pseudo.push({ from: [r, c], to: [r1, nc], enPassant: true });
+                            }
+                        }
+                    } else if (type === 'N') {
+                        const offs = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                        for (let i = 0; i < offs.length; i++) {
+                            const nr = r + offs[i][0], nc = c + offs[i][1];
+                            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === opp)) pseudo.push({ from: [r, c], to: [nr, nc] });
+                        }
+                    } else if (type === 'B' || type === 'R' || type === 'Q') {
+                        const dirs = [];
+                        if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                        if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                        for (let i = 0; i < dirs.length; i++) {
+                            let nr = r + dirs[i][0], nc = c + dirs[i][1];
+                            while (inBounds(nr, nc)) {
+                                if (!board[nr][nc]) {
+                                    pseudo.push({ from: [r, c], to: [nr, nc] });
+                                } else {
+                                    if (board[nr][nc][0] === opp) pseudo.push({ from: [r, c], to: [nr, nc] });
+                                    break;
+                                }
+                                nr += dirs[i][0];
+                                nc += dirs[i][1];
+                            }
+                        }
+                    } else if (type === 'K') {
+                        const kOffs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                        for (let i = 0; i < kOffs.length; i++) {
+                            const nr = r + kOffs[i][0], nc = c + kOffs[i][1];
+                            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === opp)) pseudo.push({ from: [r, c], to: [nr, nc] });
+                        }
+                        const homeRow = turn === 'w' ? 7 : 0;
+                        if (r === homeRow && c === 4 && !isSquareAttacked(board, homeRow, 4, opp)) {
+                            if (castling[turn + 'K'] && !board[homeRow][5] && !board[homeRow][6] &&
+                                board[homeRow][7] === turn + 'R' &&
+                                !isSquareAttacked(board, homeRow, 5, opp) &&
+                                !isSquareAttacked(board, homeRow, 6, opp)) {
+                                pseudo.push({ from: [homeRow, 4], to: [homeRow, 6], castle: 'K' });
+                            }
+                            if (castling[turn + 'Q'] && !board[homeRow][3] && !board[homeRow][2] && !board[homeRow][1] &&
+                                board[homeRow][0] === turn + 'R' &&
+                                !isSquareAttacked(board, homeRow, 3, opp) &&
+                                !isSquareAttacked(board, homeRow, 2, opp)) {
+                                pseudo.push({ from: [homeRow, 4], to: [homeRow, 2], castle: 'Q' });
+                            }
+                        }
+                    }
+                }
+            }
+
+            return pseudo.filter(function (m) {
+                const next = applyMoveToSnapshot({ board: board, turn: turn, castling: castling, enPassant: enPassant }, m);
+                return !isInCheck(next.board, turn);
+            });
+        }
+
+        function evaluateBoard(board) {
+            let score = 0;
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (!p) continue;
+                    const val = PIECE_VALUES[p[1]] || 0;
+                    const center = (3.5 - Math.abs(r - 3.5)) * 4 + (3.5 - Math.abs(c - 3.5)) * 4;
+                    score += p[0] === 'w' ? (val + center) : -(val + center);
+                }
+            }
+            return score;
+        }
+
+        function minimax(board, depth, alpha, beta, maximizing, castling, enPassant) {
+            const turn = maximizing ? 'w' : 'b';
+            const moves = getLegalMoves(board, turn, castling, enPassant);
+            if (moves.length === 0) {
+                if (isInCheck(board, turn)) return maximizing ? -100000 - depth : 100000 + depth;
+                return 0;
+            }
+            if (depth === 0) return evaluateBoard(board);
+
+            if (maximizing) {
+                let best = -Infinity;
+                for (let i = 0; i < moves.length; i++) {
+                    const next = applyMoveToSnapshot({ board: board, turn: turn, castling: castling, enPassant: enPassant }, moves[i]);
+                    const val = minimax(next.board, depth - 1, alpha, beta, false, next.castling, next.enPassant);
+                    if (val > best) best = val;
+                    if (val > alpha) alpha = val;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (let i = 0; i < moves.length; i++) {
+                    const next = applyMoveToSnapshot({ board: board, turn: turn, castling: castling, enPassant: enPassant }, moves[i]);
+                    const val = minimax(next.board, depth - 1, alpha, beta, true, next.castling, next.enPassant);
+                    if (val < best) best = val;
+                    if (val < beta) beta = val;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            }
+        }
+
+        /* ==================== PROFIL ELO ==================== */
+        const PROFILE_KEY = 'echecs_un_mystere_profile_v5';
+        let profile = { name: 'Joueur Mystère', elo: 1200, wins: 0, draws: 0, losses: 0, history: [] };
+        try {
+            const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+            if (saved && typeof saved === 'object') profile = Object.assign(profile, saved);
+        } catch (e) {}
+
+        function saveProfile() {
+            try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+            syncProfileUI();
+        }
+
+        function syncProfileUI() {
+            const set = function (id, val) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(val);
+            };
+            set('nav-elo-badge', profile.elo);
+            set('mobile-elo-badge', profile.elo);
+            set('quick-elo', profile.elo);
+            set('quick-wins', profile.wins);
+            set('quick-draws', profile.draws);
+            set('quick-losses', profile.losses);
+            set('profile-elo-val', profile.elo);
+            set('profile-wins-val', profile.wins);
+            set('profile-draws-val', profile.draws);
+            set('profile-losses-val', profile.losses);
+
+            const list = document.getElementById('profile-history-list');
+            if (list) {
+                list.innerHTML = profile.history.length
+                    ? profile.history.map(function (h) {
+                        const color = h.delta >= 0 ? 'var(--success)' : 'var(--danger)';
+                        const sign = h.delta >= 0 ? '+' : '';
+                        return '<div class="history-row" style="display:flex;justify-content:space-between;"><span>vs ' + h.opponent + ' (' + h.date + ')</span><strong style="color:' + color + ';">' + sign + h.delta + ' Elo</strong></div>';
+                    }).join('')
+                    : '<div style="text-align:center;color:var(--text-muted);font-style:italic;padding:8px;">Aucune partie enregistrée.</div>';
+            }
+        }
+
+        function recordMatchResult(result, opponentLabel, opponentElo) {
+            const expected = 1 / (1 + Math.pow(10, (opponentElo - profile.elo) / 400));
+            const score = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;
+            const delta = Math.round(24 * (score - expected));
+            profile.elo = Math.max(400, profile.elo + delta);
+            if (result === 'win') profile.wins++;
+            else if (result === 'draw') profile.draws++;
+            else profile.losses++;
+            profile.history.unshift({ opponent: opponentLabel, delta: delta, date: new Date().toLocaleDateString('fr-FR') });
+            profile.history = profile.history.slice(0, 15);
+            saveProfile();
+            return delta;
+        }
+
+        /* ==================== PHOTOS WIKIPEDIA ==================== */
+        const PORTRAIT_KEY = 'echecs_un_mystere_portraits_v5';
+        let portraitCache = {};
+        const inFlightPortraits = new Set();
+        try { portraitCache = JSON.parse(localStorage.getItem(PORTRAIT_KEY) || '{}') || {}; } catch (e) {}
+
+        function savePortraitCache() {
+            try { localStorage.setItem(PORTRAIT_KEY, JSON.stringify(portraitCache)); } catch (e) {}
+        }
+
+        async function fetchCoachPortrait(coach, forceRetry) {
+            if (!coach || inFlightPortraits.has(coach.id)) return portraitCache[coach.id] || '';
+            if (!forceRetry && portraitCache[coach.id]) return portraitCache[coach.id];
+            inFlightPortraits.add(coach.id);
+            let url = '';
+
+            try {
+                const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + coach.wiki);
+                if (res.ok) {
+                    const data = await res.json();
+                    url = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || '';
+                }
+            } catch (e) {}
+
+            if (!url) {
+                try {
+                    const res = await fetch('https://en.wikipedia.org/w/api.php?action=query&titles=' + coach.wiki + '&prop=pageimages&format=json&pithumbsize=500&origin=*');
+                    if (res.ok) {
+                        const data = await res.json();
+                        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+                        if (pages.length && pages[0].thumbnail && pages[0].thumbnail.source) {
+                            url = pages[0].thumbnail.source;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (url) {
+                portraitCache[coach.id] = url;
+                savePortraitCache();
+                renderCoachesGrid();
+                updateCoachBanner();
+            }
+            inFlightPortraits.delete(coach.id);
+            return url;
+        }
+
+        function triggerLocalUpload(coachId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function () {
+                    if (typeof reader.result === 'string') {
+                        portraitCache[coachId] = reader.result;
+                        savePortraitCache();
+                        renderCoachesGrid();
+                        updateCoachBanner();
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+
+        /* ==================== ÉTAT GLOBAL ==================== */
+        function createInitialBoard() {
+            return [
+                ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'],
+                ['bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP'],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                ['wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP'],
+                ['wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR']
+            ];
+        }
+
+        const state = {
+            board: createInitialBoard(),
+            turn: 'w',
+            castling: { wK: true, wQ: true, bK: true, bQ: true },
+            enPassant: null,
+            history: [],
+            moveNotations: [],
+            lastMove: null,
+            selected: null,
+            legalMoves: [],
+            flipped: false,
+            gameOver: false,
+            resultRecorded: false,
+            aiThinking: false,
+            activeCoach: COACHES[0],
+            clock: { baseSeconds: 600, incrementSeconds: 0, whiteMs: 600000, blackMs: 600000, started: false, paused: false, lastTick: null }
+        };
+
+        let clockInterval = null;
+        let activeTournamentMatch = null;
+
+        /* ==================== DIMENSIONNEMENT CARRÉ GARANTI ==================== */
+        function updateBoardSquareSize() {
+            const wrapper = document.getElementById('board-wrapper');
+            const board = document.getElementById('board');
+            if (!wrapper || !board) return;
+            const styles = window.getComputedStyle(wrapper);
+            const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+            const avail = wrapper.clientWidth - padX;
+            const size = Math.max(260, Math.min(520, avail || 320));
+            board.style.width = size + 'px';
+            board.style.height = size + 'px';
+            board.style.maxWidth = size + 'px';
+            board.style.maxHeight = size + 'px';
+        }
+
+        /* ==================== PENDULE NUMÉRIQUE ==================== */
+        function parseCadence(val) {
+            const parts = String(val || '600+0').split('+');
+            const base = parseInt(parts[0], 10);
+            const inc = parseInt(parts[1], 10);
+            return {
+                baseSeconds: Number.isNaN(base) ? 600 : base,
+                incrementSeconds: Number.isNaN(inc) ? 0 : inc
+            };
+        }
+
+        function formatClock(ms) {
+            const total = Math.max(0, Math.ceil(ms / 1000));
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function stopClock() {
+            if (clockInterval !== null) {
+                clearInterval(clockInterval);
+                clockInterval = null;
+            }
+            state.clock.lastTick = null;
+        }
+
+        function resetClock() {
+            stopClock();
+            const sel = document.getElementById('time-control');
+            const cad = parseCadence(sel ? sel.value : '600+0');
+            state.clock.baseSeconds = cad.baseSeconds;
+            state.clock.incrementSeconds = cad.incrementSeconds;
+            state.clock.whiteMs = cad.baseSeconds * 1000;
+            state.clock.blackMs = cad.baseSeconds * 1000;
+            state.clock.started = false;
+            state.clock.paused = false;
+            state.clock.lastTick = null;
+            syncClockUI();
+        }
+
+        function syncClockUI() {
+            const topEl = document.getElementById('top-clock');
+            const botEl = document.getElementById('bottom-clock');
+            const pauseBtn = document.getElementById('toggle-clock-btn');
+            if (!topEl || !botEl) return;
+
+            const topColor = state.flipped ? 'w' : 'b';
+            const botColor = state.flipped ? 'b' : 'w';
+            const topMs = topColor === 'w' ? state.clock.whiteMs : state.clock.blackMs;
+            const botMs = botColor === 'w' ? state.clock.whiteMs : state.clock.blackMs;
+
+            topEl.textContent = formatClock(topMs);
+            botEl.textContent = formatClock(botMs);
+
+            topEl.classList.toggle('active', !state.gameOver && !state.clock.paused && state.turn === topColor);
+            botEl.classList.toggle('active', !state.gameOver && !state.clock.paused && state.turn === botColor);
+            topEl.classList.toggle('low-time', topMs <= 30000);
+            botEl.classList.toggle('low-time', botMs <= 30000);
+
+            if (pauseBtn) pauseBtn.textContent = state.clock.paused ? '▶ Reprendre' : '⏸ Pause';
+        }
+
+        function startClockIfNeeded() {
+            if (state.gameOver) return;
+            state.clock.started = true;
+            state.clock.lastTick = performance.now();
+            if (clockInterval !== null) return;
+            clockInterval = setInterval(function () {
+                if (state.gameOver || state.clock.paused) {
+                    state.clock.lastTick = performance.now();
+                    return;
+                }
+                const now = performance.now();
+                const dt = Math.max(0, now - (state.clock.lastTick || now));
+                state.clock.lastTick = now;
+                if (state.turn === 'w') {
+                    state.clock.whiteMs = Math.max(0, state.clock.whiteMs - dt);
+                    if (state.clock.whiteMs <= 0) handleTimeout('w');
+                } else {
+                    state.clock.blackMs = Math.max(0, state.clock.blackMs - dt);
+                    if (state.clock.blackMs <= 0) handleTimeout('b');
+                }
+                syncClockUI();
+            }, 100);
+        }
+
+        /* ==================== OVERLAY FIN DE PARTIE ==================== */
+        function showGameOverOverlay(icon, title, subtitle, delta, isTournament) {
+            const overlay = document.getElementById('gameover-overlay');
+            if (!overlay) return;
+            document.getElementById('gameover-icon').textContent = icon || '♔';
+            document.getElementById('gameover-title').textContent = title;
+            document.getElementById('gameover-subtitle').textContent = subtitle;
+            const eloEl = document.getElementById('gameover-elo');
+            if (typeof delta === 'number') {
+                const sign = delta >= 0 ? '+' : '';
+                eloEl.textContent = sign + delta + ' Elo • Total : ' + profile.elo;
+                eloEl.classList.remove('hidden');
+            } else {
+                eloEl.classList.add('hidden');
+            }
+            const tLink = document.getElementById('overlay-tourney-link');
+            if (tLink) tLink.classList.toggle('hidden', !isTournament);
+            overlay.classList.remove('hidden');
+        }
+
+        function hideGameOverOverlay() {
+            const overlay = document.getElementById('gameover-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function handleTimeout(loser) {
+            if (state.gameOver) return;
+            state.gameOver = true;
+            state.aiThinking = false;
+            stopClock();
+            const isAI = document.getElementById('game-mode').value === 'ai';
+            const wasTourney = !!activeTournamentMatch;
+            let delta = null;
+            const msg = isAI
+                ? (loser === 'b' ? 'Temps écoulé ! Vous avez gagné au temps !' : 'Temps écoulé ! L\'IA a gagné au temps.')
+                : ('Temps écoulé ! Victoire des ' + (loser === 'w' ? 'Noirs' : 'Blancs') + ' au temps.');
+            const banner = document.getElementById('status-banner');
+            document.getElementById('status-text').textContent = msg;
+            banner.className = 'banner danger';
+            if (!state.resultRecorded && isAI) {
+                state.resultRecorded = true;
+                delta = recordMatchResult(loser === 'b' ? 'win' : 'loss', state.activeCoach.name, state.activeCoach.elo);
+                if (activeTournamentMatch) onTournamentGameFinished(loser === 'b' ? 'win' : 'loss');
+            }
+            showGameOverOverlay('⏱', 'Temps écoulé !', msg, delta, wasTourney);
+            syncClockUI();
+        }
+
+        /* ==================== RENDU & INTERACTION ÉCHIQUIER ==================== */
+        function renderBoard() {
+            updateBoardSquareSize();
+            const boardEl = document.getElementById('board');
+            if (!boardEl) return;
+            boardEl.innerHTML = '';
+
+            const checkColor = isInCheck(state.board, state.turn) ? state.turn : null;
+            const kingPos = checkColor ? findKing(state.board, checkColor) : null;
+
+            for (let vi = 0; vi < 8; vi++) {
+                for (let vj = 0; vj < 8; vj++) {
+                    const r = state.flipped ? 7 - vi : vi;
+                    const c = state.flipped ? 7 - vj : vj;
+                    const sq = document.createElement('button');
+                    sq.type = 'button';
+                    sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+                    sq.setAttribute('aria-label', FILES[c] + String(8 - r));
+
+                    if (state.lastMove && ((state.lastMove.from[0] === r && state.lastMove.from[1] === c) || (state.lastMove.to[0] === r && state.lastMove.to[1] === c))) {
+                        sq.classList.add('last-move');
+                    }
+                    if (state.selected && state.selected[0] === r && state.selected[1] === c) {
+                        sq.classList.add('selected');
+                    }
+                    if (kingPos && kingPos[0] === r && kingPos[1] === c) {
+                        sq.classList.add('in-check');
+                    }
+
+                    const hint = state.legalMoves.find(function (m) { return m.to[0] === r && m.to[1] === c; });
+                    if (hint) {
+                        if (hint.castle) sq.classList.add('hint-castle');
+                        else if (state.board[r][c] || hint.enPassant) sq.classList.add('hint-capture');
+                        else sq.classList.add('hint-move');
+                    }
+
+                    if (vj === 0) {
+                        const rk = document.createElement('span');
+                        rk.className = 'coord-rank';
+                        rk.textContent = String(8 - r);
+                        sq.appendChild(rk);
+                    }
+                    if (vi === 7) {
+                        const fl = document.createElement('span');
+                        fl.className = 'coord-file';
+                        fl.textContent = FILES[c];
+                        sq.appendChild(fl);
+                    }
+
+                    const piece = state.board[r][c];
+                    if (piece) {
+                        const pEl = document.createElement('span');
+                        pEl.className = 'piece ' + (piece[0] === 'w' ? 'white' : 'black');
+                        pEl.innerHTML = getPieceSVG(piece);
+                        sq.appendChild(pEl);
+                    }
+
+                    sq.addEventListener('click', function () {
+                        handleSquareClick(r, c);
+                    });
+
+                    boardEl.appendChild(sq);
+                }
+            }
+
+            updateMaterialAndTurn();
+            syncClockUI();
+        }
+
+        function handleSquareClick(r, c) {
+            if (state.gameOver || state.aiThinking) return;
+            if (document.getElementById('game-mode').value === 'ai' && state.turn === 'b') return;
+
+            if (state.selected) {
+                const chosen = state.legalMoves.find(function (m) { return m.to[0] === r && m.to[1] === c; });
+                if (chosen) {
+                    commitMove(chosen);
+                    return;
+                }
+            }
+
+            const piece = state.board[r][c];
+            if (piece && piece[0] === state.turn) {
+                state.selected = [r, c];
+                state.legalMoves = getLegalMoves(state.board, state.turn, state.castling, state.enPassant)
+                    .filter(function (m) { return m.from[0] === r && m.from[1] === c; });
+            } else {
+                state.selected = null;
+                state.legalMoves = [];
+            }
+            renderBoard();
+        }
+
+        function formatNotation(snap, move, nextCheck, hasMoves) {
+            if (move.castle === 'K') return 'O-O' + (!hasMoves && nextCheck ? '#' : nextCheck ? '+' : '');
+            if (move.castle === 'Q') return 'O-O-O' + (!hasMoves && nextCheck ? '#' : nextCheck ? '+' : '');
+            const piece = snap.board[move.from[0]][move.from[1]];
+            const cap = snap.board[move.to[0]][move.to[1]] || move.enPassant;
+            const dest = FILES[move.to[1]] + (8 - move.to[0]);
+            let s = piece[1] === 'P' ? (cap ? FILES[move.from[1]] + 'x' + dest : dest) : piece[1] + (cap ? 'x' : '') + dest;
+            if (move.promo) s += '=' + move.promo;
+            if (!hasMoves && nextCheck) s += '#';
+            else if (nextCheck) s += '+';
+            return s;
+        }
+
+        function commitMove(move) {
+            const mover = state.turn;
+            const snap = {
+                board: cloneBoard(state.board),
+                turn: state.turn,
+                castling: { wK: state.castling.wK, wQ: state.castling.wQ, bK: state.castling.bK, bQ: state.castling.bQ },
+                enPassant: state.enPassant ? [state.enPassant[0], state.enPassant[1]] : null,
+                lastMove: state.lastMove
+            };
+
+            const next = applyMoveToSnapshot(state, move);
+            const nextLegal = getLegalMoves(next.board, next.turn, next.castling, next.enPassant);
+            const nextCheck = isInCheck(next.board, next.turn);
+            const notation = formatNotation(state, move, nextCheck, nextLegal.length > 0);
+
+            if (state.clock.incrementSeconds > 0 && state.clock.started) {
+                if (mover === 'w') state.clock.whiteMs += state.clock.incrementSeconds * 1000;
+                else state.clock.blackMs += state.clock.incrementSeconds * 1000;
+            }
+
+            state.history.push(snap);
+            state.moveNotations.push({ turn: mover, notation: notation });
+            state.board = next.board;
+            state.turn = next.turn;
+            state.castling = next.castling;
+            state.enPassant = next.enPassant;
+            state.lastMove = { from: move.from, to: move.to };
+            state.selected = null;
+            state.legalMoves = [];
+
+            startClockIfNeeded();
+            renderBoard();
+            renderHistory();
+            evaluateGameStatus(nextLegal, nextCheck);
+
+            if (!state.gameOver && document.getElementById('game-mode').value === 'ai' && state.turn === 'b') {
+                triggerAITurn();
+            }
+        }
+
+        function chooseAIMove() {
+            const level = document.getElementById('ai-difficulty').value;
+            const moves = getLegalMoves(state.board, state.turn, state.castling, state.enPassant);
+            if (!moves.length) return null;
+
+            if (level === 'beginner') {
+                return moves[Math.floor(Math.random() * moves.length)];
+            }
+
+            if (level === 'intermediate') {
+                const caps = moves.filter(function (m) { return !!state.board[m.to[0]][m.to[1]]; });
+                if (caps.length && Math.random() < 0.65) {
+                    return caps[Math.floor(Math.random() * caps.length)];
+                }
+                return moves[Math.floor(Math.random() * moves.length)];
+            }
+
+            const depth = level === 'advanced' ? 2 : 3;
+            let bestMove = moves[0];
+            let bestScore = Infinity;
+            for (let i = 0; i < moves.length; i++) {
+                const next = applyMoveToSnapshot(state, moves[i]);
+                const score = minimax(next.board, depth - 1, -Infinity, Infinity, true, next.castling, next.enPassant);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestMove = moves[i];
+                }
+            }
+            return bestMove;
+        }
+
+        function triggerAITurn() {
+            if (state.gameOver || state.turn !== 'b') return;
+            state.aiThinking = true;
+            updateCoachBanner();
+            setTimeout(function () {
+                if (state.gameOver || state.turn !== 'b') {
+                    state.aiThinking = false;
+                    updateCoachBanner();
+                    return;
+                }
+                const move = chooseAIMove();
+                state.aiThinking = false;
+                updateCoachBanner();
+                if (move && !state.gameOver) commitMove(move);
+            }, 300);
+        }
+
+        function evaluateGameStatus(legalMoves, inCheck) {
+            const banner = document.getElementById('status-banner');
+            const text = document.getElementById('status-text');
+            const isAI = document.getElementById('game-mode').value === 'ai';
+            const checkNow = typeof inCheck === 'boolean' ? inCheck : isInCheck(state.board, state.turn);
+            const movesNow = Array.isArray(legalMoves) ? legalMoves : getLegalMoves(state.board, state.turn, state.castling, state.enPassant);
+
+            if (movesNow.length === 0) {
+                state.gameOver = true;
+                state.aiThinking = false;
+                stopClock();
+                const wasTourney = !!activeTournamentMatch;
+                let delta = null;
+
+                if (checkNow) {
+                    const winner = state.turn === 'w' ? 'Noirs' : 'Blancs';
+                    const playerWon = winner === 'Blancs';
+                    const msg = isAI
+                        ? (playerWon ? 'Échec et mat ! Vous avez gagné !' : 'Échec et mat ! L\'IA a gagné.')
+                        : ('Échec et mat ! Victoire des ' + winner + '.');
+                    text.textContent = msg;
+                    banner.className = 'banner';
+                    if (!state.resultRecorded && isAI) {
+                        state.resultRecorded = true;
+                        delta = recordMatchResult(playerWon ? 'win' : 'loss', state.activeCoach.name, state.activeCoach.elo);
+                        if (activeTournamentMatch) onTournamentGameFinished(playerWon ? 'win' : 'loss');
+                    }
+                    showGameOverOverlay(playerWon || !isAI ? '🏆' : '♚', 'Échec et mat !', msg, delta, wasTourney);
+                } else {
+                    const msg = 'Pat ! Partie nulle.';
+                    text.textContent = msg;
+                    banner.className = 'banner';
+                    if (!state.resultRecorded && isAI) {
+                        state.resultRecorded = true;
+                        delta = recordMatchResult('draw', state.activeCoach.name, state.activeCoach.elo);
+                        if (activeTournamentMatch) onTournamentGameFinished('draw');
+                    }
+                    showGameOverOverlay('½', 'Pat ! Partie nulle.', 'Aucun coup légal disponible sans échec.', delta, wasTourney);
+                }
+                renderBoard();
+            } else if (checkNow) {
+                text.textContent = 'Échec ! Protégez le Roi ' + (state.turn === 'w' ? 'blanc.' : 'noir.');
+                banner.className = 'banner danger';
+            } else {
+                banner.className = 'banner hidden';
+            }
+        }
+
+        function updateMaterialAndTurn() {
+            const startCounts = { P: 8, N: 2, B: 2, R: 2, Q: 1 };
+            const cur = { w: { P: 0, N: 0, B: 0, R: 0, Q: 0 }, b: { P: 0, N: 0, B: 0, R: 0, Q: 0 } };
+            let wScore = 0, bScore = 0;
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = state.board[r][c];
+                    if (!p || p[1] === 'K') continue;
+                    cur[p[0]][p[1]]++;
+                    if (p[0] === 'w') wScore += PIECE_VALUES[p[1]];
+                    else bScore += PIECE_VALUES[p[1]];
+                }
+            }
+
+            const capW = [], capB = [];
+            const order = ['Q', 'R', 'B', 'N', 'P'];
+            for (let i = 0; i < order.length; i++) {
+                const t = order[i];
+                for (let j = 0; j < Math.max(0, startCounts[t] - cur.b[t]); j++) capW.push(GLYPHS['b' + t]);
+                for (let j = 0; j < Math.max(0, startCounts[t] - cur.w[t]); j++) capB.push(GLYPHS['w' + t]);
+            }
+
+            const diff = Math.round((wScore - bScore) / 100);
+            const topIsBlack = !state.flipped;
+            document.getElementById('top-captured').textContent = (topIsBlack ? capB : capW).join('');
+            document.getElementById('bottom-captured').textContent = (topIsBlack ? capW : capB).join('');
+            document.getElementById('top-advantage').textContent = topIsBlack ? (diff < 0 ? '+' + (-diff) : '') : (diff > 0 ? '+' + diff : '');
+            document.getElementById('bottom-advantage').textContent = topIsBlack ? (diff > 0 ? '+' + diff : '') : (diff < 0 ? '+' + (-diff) : '');
+
+            const turnEl = document.getElementById('turn-indicator');
+            if (state.gameOver) turnEl.textContent = 'Partie terminée';
+            else if (document.getElementById('game-mode').value === 'ai') {
+                turnEl.textContent = state.turn === 'w' ? 'À vous de jouer (Blancs)' : 'Tour de l\'IA (Noirs)';
+            } else {
+                turnEl.textContent = state.turn === 'w' ? 'Trait aux Blancs' : 'Trait aux Noirs';
+            }
+
+            const cast = state.castling;
+            document.getElementById('castling-rights').textContent =
+                ((cast.wK ? 'O-O ' : '') + (cast.wQ ? 'O-O-O' : '') + ' | ' + (cast.bK ? 'o-o ' : '') + (cast.bQ ? 'o-o-o' : '')).trim() || 'Aucun';
+        }
+
+        function renderHistory() {
+            const el = document.getElementById('move-history');
+            const cnt = document.getElementById('move-count');
+            if (cnt) cnt.textContent = state.moveNotations.length + ' coup' + (state.moveNotations.length > 1 ? 's' : '');
+            if (!el) return;
+            if (!state.moveNotations.length) {
+                el.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-style:italic;padding:12px;">Aucun coup joué pour le moment.</div>';
+                return;
+            }
+            const rows = [];
+            for (let i = 0; i < state.moveNotations.length; i += 2) {
+                const wMove = state.moveNotations[i].notation;
+                const bMove = state.moveNotations[i + 1] ? state.moveNotations[i + 1].notation : '';
+                rows.push('<div class="history-row"><span style="color:var(--gold);margin-right:8px;">' + (i / 2 + 1) + '.</span>' + wMove + '<span style="color:var(--text-muted);margin-left:14px;">' + bMove + '</span></div>');
+            }
+            el.innerHTML = rows.join('');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function resetGame(keepTournament) {
+            if (!keepTournament) {
+                activeTournamentMatch = null;
+                updateTournamentMatchBadge();
+            }
+            state.board = createInitialBoard();
+            state.turn = 'w';
+            state.castling = { wK: true, wQ: true, bK: true, bQ: true };
+            state.enPassant = null;
+            state.history = [];
+            state.moveNotations = [];
+            state.lastMove = null;
+            state.selected = null;
+            state.legalMoves = [];
+            state.gameOver = false;
+            state.resultRecorded = false;
+            state.aiThinking = false;
+            document.getElementById('status-banner').className = 'banner hidden';
+            hideGameOverOverlay();
+            resetClock();
+            renderBoard();
+            renderHistory();
+            updateCoachBanner();
+        }
+
+        /* ==================== ENTRAÎNEURS UI ==================== */
+        function renderCoachesGrid() {
+            const grid = document.getElementById('coaches-grid');
+            if (!grid) return;
+            grid.innerHTML = COACHES.map(function (c) {
+                const photo = portraitCache[c.id] || '';
+                const imgHtml = photo
+                    ? '<img src="' + photo + '" alt="' + c.name + '" referrerpolicy="no-referrer" loading="eager">'
+                    : '<div style="text-align:center;padding:8px;"><a href="https://en.wikipedia.org/wiki/' + c.wiki + '" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);text-decoration:underline;font-size:0.78rem;">Photo Wikipedia</a></div>';
+                return '<div class="coach-card">' +
+                    '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                    '<div class="coach-photo-box">' + imgHtml + '</div>' +
+                    '<div class="coach-meta-row"><span class="coach-name">' + c.name + '</span><span class="coach-elo">' + c.elo + '</span></div>' +
+                    '<div class="coach-style">' + c.style + ' • IA ' + c.aiLevel + '</div>' +
+                    '<div class="coach-photo-actions">' +
+                    '<button type="button" data-retry-coach="' + c.id + '" class="btn btn-xs">↻ Réessayer</button>' +
+                    '<button type="button" data-upload-coach="' + c.id + '" class="btn btn-xs" style="border-color:var(--border-gold);color:var(--gold-light);">📷 Importer</button>' +
+                    '</div></div>' +
+                    '<button type="button" data-challenge-coach="' + c.id + '" class="btn btn-gold" style="width:100%;">Affronter</button>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function updateCoachBanner() {
+            const banner = document.getElementById('coach-banner');
+            if (!banner) return;
+            if (document.getElementById('game-mode').value !== 'ai') {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            const c = state.activeCoach;
+            document.getElementById('banner-coach-name').textContent = c.name;
+            document.getElementById('banner-coach-elo').textContent = 'Elo ' + c.elo;
+            document.getElementById('banner-coach-quote').textContent = '« ' + c.quote + ' »';
+            document.getElementById('thinking-badge').classList.toggle('hidden', !state.aiThinking);
+            const img = document.getElementById('banner-coach-img');
+            const ph = document.getElementById('banner-coach-placeholder');
+            if (portraitCache[c.id]) {
+                img.src = portraitCache[c.id];
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                ph.textContent = c.name.split(' ').pop();
+                ph.classList.remove('hidden');
+            }
+        }
+
+        /* ==================== TOURNOIS INTERACTIFS ==================== */
+        const TOURNEY_KEY = 'echecs_un_mystere_tourneys_v5';
+        let tourneyStore = { selectedId: 'coupe_rapide', brackets: {}, palmares: { titles: 0, matchesWon: 0, bonusElo: 0, records: [] } };
+        try {
+            const saved = JSON.parse(localStorage.getItem(TOURNEY_KEY) || 'null');
+            if (saved && typeof saved === 'object') tourneyStore = Object.assign(tourneyStore, saved);
+        } catch (e) {}
+
+        function saveTourneyStore() {
+            try { localStorage.setItem(TOURNEY_KEY, JSON.stringify(tourneyStore)); } catch (e) {}
+        }
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+            }
+            return a;
+        }
+
+        function createBracket(t) {
+            const p = shuffle(t.opponents);
+            return {
+                rounds: [
+                    [{ a: PLAYER_ID, b: p[0], winner: null }, { a: p[1], b: p[2], winner: null }, { a: p[3], b: p[4], winner: null }, { a: p[5], b: p[6], winner: null }],
+                    [{ a: null, b: null, winner: null }, { a: null, b: null, winner: null }],
+                    [{ a: null, b: null, winner: null }]
+                ],
+                status: 'active',
+                champion: null,
+                lastDraw: false
+            };
+        }
+
+        function ensureBracket(id) {
+            const t = TOURNAMENTS.find(function (x) { return x.id === id; }) || TOURNAMENTS[0];
+            if (!tourneyStore.brackets[t.id] || !Array.isArray(tourneyStore.brackets[t.id].rounds)) {
+                tourneyStore.brackets[t.id] = createBracket(t);
+                saveTourneyStore();
+            }
+            return tourneyStore.brackets[t.id];
+        }
+
+        function getName(id) {
+            if (!id) return 'En attente...';
+            if (id === PLAYER_ID) return profile.name || 'Vous';
+            const c = COACHES.find(function (x) { return x.id === id; });
+            return c ? c.name : id;
+        }
+
+        function simMatch(a, b) {
+            const cA = COACHES.find(function (x) { return x.id === a; });
+            const cB = COACHES.find(function (x) { return x.id === b; });
+            const pA = 1 / (1 + Math.pow(10, ((cB ? cB.elo : 2200) - (cA ? cA.elo : 2200)) / 400));
+            return Math.random() < pA ? a : b;
+        }
+
+        function advanceRound(br, r) {
+            const curr = br.rounds[r], next = br.rounds[r + 1];
+            if (!curr || !next) return;
+            for (let i = 0; i < next.length; i++) {
+                if (curr[i * 2].winner) next[i].a = curr[i * 2].winner;
+                if (curr[i * 2 + 1].winner) next[i].b = curr[i * 2 + 1].winner;
+            }
+        }
+
+        function simulateRest(br, fromRound) {
+            for (let r = fromRound; r < br.rounds.length; r++) {
+                br.rounds[r].forEach(function (m) {
+                    if (!m.winner && m.a && m.b && m.a !== PLAYER_ID && m.b !== PLAYER_ID) m.winner = simMatch(m.a, m.b);
+                });
+                advanceRound(br, r);
+            }
+            if (br.rounds[2][0].winner) br.champion = br.rounds[2][0].winner;
+        }
+
+        function findCurrentMatch(br) {
+            if (!br || br.status !== 'active') return null;
+            for (let r = 0; r < br.rounds.length; r++) {
+                for (let i = 0; i < br.rounds[r].length; i++) {
+                    const m = br.rounds[r][i];
+                    if (!m.winner && m.a && m.b && (m.a === PLAYER_ID || m.b === PLAYER_ID)) {
+                        return { roundIndex: r, matchIndex: i, opponentId: m.a === PLAYER_ID ? m.b : m.a };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function updateTournamentMatchBadge() {
+            const badge = document.getElementById('tournament-match-badge');
+            if (!badge) return;
+            if (!activeTournamentMatch) { badge.classList.add('hidden'); return; }
+            const t = TOURNAMENTS.find(function (x) { return x.id === activeTournamentMatch.tourneyId; });
+            document.getElementById('tournament-match-badge-text').textContent = (t ? t.icon : '🏆') + ' ' + (t ? t.name : 'Tournoi') + ' • ' + ROUND_LABELS[activeTournamentMatch.roundIndex] + ' vs ' + getName(activeTournamentMatch.opponentId);
+            badge.classList.remove('hidden');
+        }
+
+        function startTournamentMatch(tourneyId, roundIndex, matchIndex, opponentId) {
+            const t = TOURNAMENTS.find(function (x) { return x.id === tourneyId; });
+            const coach = COACHES.find(function (x) { return x.id === opponentId; });
+            if (!t || !coach) return;
+            activeTournamentMatch = { tourneyId: tourneyId, roundIndex: roundIndex, matchIndex: matchIndex, opponentId: opponentId };
+            state.activeCoach = coach;
+            document.getElementById('game-mode').value = 'ai';
+            document.getElementById('ai-difficulty').value = t.difficulty;
+            document.getElementById('time-control').value = t.cadenceValue;
+            updateTournamentMatchBadge();
+            resetGame(true);
+            document.getElementById('jouer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function onTournamentGameFinished(outcome) {
+            if (!activeTournamentMatch) return;
+            const info = activeTournamentMatch;
+            const t = TOURNAMENTS.find(function (x) { return x.id === info.tourneyId; });
+            const br = ensureBracket(info.tourneyId);
+            const m = br.rounds[info.roundIndex][info.matchIndex];
+
+            if (outcome === 'draw') {
+                br.lastDraw = true;
+            } else if (outcome === 'win') {
+                br.lastDraw = false;
+                m.winner = PLAYER_ID;
+                tourneyStore.palmares.matchesWon++;
+                br.rounds[info.roundIndex].forEach(function (x) {
+                    if (!x.winner && x.a && x.b && x.a !== PLAYER_ID && x.b !== PLAYER_ID) x.winner = simMatch(x.a, x.b);
+                });
+                advanceRound(br, info.roundIndex);
+                if (info.roundIndex === 2) {
+                    br.status = 'won';
+                    br.champion = PLAYER_ID;
+                    tourneyStore.palmares.titles++;
+                    tourneyStore.palmares.bonusElo += t.bonusElo;
+                    tourneyStore.palmares.records.unshift({ name: t.name, trophy: t.icon + ' ' + t.trophy, bonusElo: t.bonusElo, date: new Date().toLocaleDateString('fr-FR') });
+                    profile.elo += t.bonusElo;
+                    saveProfile();
+                }
+            } else {
+                br.lastDraw = false;
+                m.winner = info.opponentId;
+                br.status = 'eliminated';
+                simulateRest(br, info.roundIndex);
+            }
+
+            activeTournamentMatch = null;
+            updateTournamentMatchBadge();
+            saveTourneyStore();
+            renderTournamentsUI();
+        }
+
+        function renderTournamentsUI() {
+            const cardsEl = document.getElementById('tournaments-cards');
+            if (!cardsEl) return;
+
+            cardsEl.innerHTML = TOURNAMENTS.map(function (t) {
+                const br = ensureBracket(t.id);
+                const sel = tourneyStore.selectedId === t.id;
+                const st = br.status === 'won' ? 'Remporté' : br.status === 'eliminated' ? 'Éliminé' : 'En cours';
+                return '<div class="card ' + (sel ? 'card-gold' : '') + '" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">' +
+                    '<div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:1.6rem;">' + t.icon + '</span><span class="elo-pill">' + st + '</span></div>' +
+                    '<h3 style="font-family:var(--font-serif);font-size:1.1rem;margin:8px 0 4px;">' + t.name + '</h3>' +
+                    '<p class="section-desc" style="font-size:0.8rem;">⏱ ' + t.cadenceLabel + ' • ' + t.trophy + ' (+' + t.bonusElo + ' Elo)</p>' +
+                    '</div>' +
+                    '<button type="button" data-tournament-tab="' + t.id + '" class="btn ' + (sel ? 'btn-gold' : '') + '" style="width:100%;">' + (sel ? 'Sélectionné' : 'Participer') + '</button>' +
+                    '</div>';
+            }).join('');
+
+            const active = TOURNAMENTS.find(function (t) { return t.id === tourneyStore.selectedId; }) || TOURNAMENTS[0];
+            const br = ensureBracket(active.id);
+            const cur = findCurrentMatch(br);
+            document.getElementById('active-tourney-title').textContent = active.name;
+            document.getElementById('active-tourney-meta').textContent = 'Cadence ' + active.cadenceLabel + ' • 8 joueurs • ' + active.trophy;
+            document.getElementById('active-tourney-status').textContent = br.status === 'won' ? 'Champion' : br.status === 'eliminated' ? 'Éliminé' : 'En cours';
+
+            const banner = document.getElementById('tourney-champion-banner');
+            const actions = document.getElementById('tourney-banner-actions');
+            actions.innerHTML = '';
+            if (br.status === 'won') {
+                document.getElementById('tourney-champion-text').textContent = active.icon + ' Champion du tournoi !';
+                document.getElementById('tourney-champion-sub').textContent = active.trophy + ' (+' + active.bonusElo + ' Elo).';
+                actions.innerHTML = '<button type="button" data-action="reset-tournament" class="btn btn-gold btn-xs">↻ Rejouer un tournoi</button>';
+                banner.classList.remove('hidden');
+            } else if (br.status === 'eliminated') {
+                document.getElementById('tourney-champion-text').textContent = 'Vous êtes éliminé.';
+                document.getElementById('tourney-champion-sub').textContent = br.champion ? 'Vainqueur : ' + getName(br.champion) : '';
+                actions.innerHTML = '<button type="button" data-action="reset-tournament" class="btn btn-gold btn-xs">↻ Recommencer</button>';
+                banner.classList.remove('hidden');
+            } else if (br.lastDraw && cur) {
+                document.getElementById('tourney-champion-text').textContent = 'Partie nulle !';
+                document.getElementById('tourney-champion-sub').textContent = 'Rejouez contre ' + getName(cur.opponentId) + '.';
+                actions.innerHTML = '<button type="button" data-action="replay-draw" data-tourney-id="' + active.id + '" class="btn btn-gold btn-xs">Rejouer la partie décisive</button>';
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const renderMatch = function (r, i, m) {
+                const isCur = cur && cur.roundIndex === r && cur.matchIndex === i;
+                return '<div class="match-card ' + (isCur ? 'current' : '') + '">' +
+                    '<div class="match-player ' + (m.winner === m.a && m.a ? 'winner' : '') + '"><span>' + (m.a === PLAYER_ID ? '♔ Vous' : getName(m.a)) + '</span>' + (m.winner === m.a && m.a ? '<span style="color:var(--success);">✓</span>' : '') + '</div>' +
+                    '<div class="match-divider"></div>' +
+                    '<div class="match-player ' + (m.winner === m.b && m.b ? 'winner' : '') + '"><span>' + (m.b === PLAYER_ID ? '♔ Vous' : getName(m.b)) + '</span>' + (m.winner === m.b && m.b ? '<span style="color:var(--success);">✓</span>' : '') + '</div>' +
+                    (isCur ? '<div style="display:flex;gap:6px;margin-top:4px;"><button type="button" data-action="play-match" data-tourney-id="' + active.id + '" class="btn btn-gold btn-xs" style="flex:1;">Jouer ce match</button><button type="button" data-action="resign-match" data-tourney-id="' + active.id + '" class="btn btn-danger btn-xs">Forfait</button></div>' : '') +
+                    '</div>';
+            };
+
+            document.getElementById('bracket-qf').innerHTML = br.rounds[0].map(function (m, i) { return renderMatch(0, i, m); }).join('');
+            document.getElementById('bracket-sf').innerHTML = br.rounds[1].map(function (m, i) { return renderMatch(1, i, m); }).join('');
+            document.getElementById('bracket-f').innerHTML = br.rounds[2].map(function (m, i) { return renderMatch(2, i, m); }).join('');
+
+            document.getElementById('palmares-titles').textContent = String(tourneyStore.palmares.titles);
+            document.getElementById('palmares-matches-won').textContent = String(tourneyStore.palmares.matchesWon);
+            document.getElementById('palmares-bonus-elo').textContent = '+' + tourneyStore.palmares.bonusElo;
+            document.getElementById('palmares-list').innerHTML = tourneyStore.palmares.records.length
+                ? tourneyStore.palmares.records.map(function (r) {
+                    return '<div class="history-row" style="display:flex;justify-content:space-between;padding:10px 14px;"><span>' + r.trophy + ' — ' + r.name + '</span><span style="color:var(--gold);">+' + r.bonusElo + ' Elo • ' + r.date + '</span></div>';
+                }).join('')
+                : '<div style="text-align:center;color:var(--text-muted);font-style:italic;padding:14px;">Aucun trophée pour le moment.</div>';
+        }
+
+        /* ==================== INITIALISATION DES ÉVÉNEMENTS ==================== */
+        document.getElementById('footer-year').textContent = String(new Date().getFullYear());
+
+        // ResizeObserver + window resize pour garantir un plateau carré visible
+        window.addEventListener('resize', updateBoardSquareSize);
+        if (typeof ResizeObserver !== 'undefined') {
+            const boardWrapper = document.getElementById('board-wrapper');
+            if (boardWrapper) {
+                const ro = new ResizeObserver(function () { updateBoardSquareSize(); });
+                ro.observe(boardWrapper);
+            }
+        }
+
+        // Menu Mobile Burger
+        const mBtn = document.getElementById('mobile-menu-btn');
+        const mMenu = document.getElementById('mobile-menu');
+        const setMobile = function (open) {
+            mMenu.classList.toggle('hidden', !open);
+            mBtn.setAttribute('aria-expanded', String(open));
+            mBtn.textContent = open ? '✕' : '☰';
+        };
+        mBtn.addEventListener('click', function () { setMobile(mMenu.classList.contains('hidden')); });
+        document.querySelectorAll('.mobile-nav-link').forEach(function (a) {
+            a.addEventListener('click', function () { setMobile(false); });
+        });
+
+        // Menu déroulant Plus
+        const plusBtn = document.getElementById('plus-menu-btn');
+        const plusDrop = document.getElementById('plus-dropdown');
+        plusBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const isHidden = plusDrop.classList.contains('hidden');
+            plusDrop.classList.toggle('hidden', !isHidden);
+            plusBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+        document.addEventListener('click', function (ev) {
+            if (!plusDrop.contains(ev.target) && !plusBtn.contains(ev.target)) {
+                plusDrop.classList.add('hidden');
+                plusBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.getElementById('plus-flip-btn').addEventListener('click', function () {
+            state.flipped = !state.flipped;
+            renderBoard();
+            plusDrop.classList.add('hidden');
+        });
+        document.getElementById('plus-reset-tourneys-btn').addEventListener('click', function () {
+            TOURNAMENTS.forEach(function (t) { tourneyStore.brackets[t.id] = createBracket(t); });
+            activeTournamentMatch = null;
+            updateTournamentMatchBadge();
+            saveTourneyStore();
+            renderTournamentsUI();
+            plusDrop.classList.add('hidden');
+        });
+        document.getElementById('plus-refresh-photos-btn').addEventListener('click', function () {
+            COACHES.forEach(function (c) { fetchCoachPortrait(c, true); });
+            plusDrop.classList.add('hidden');
+        });
+
+        // Modale Profil
+        const openProfile = function () {
+            document.getElementById('profile-name-input').value = profile.name;
+            syncProfileUI();
+            document.getElementById('profile-modal').classList.remove('hidden');
+            setMobile(false);
+        };
+        document.getElementById('open-profile-desktop').addEventListener('click', openProfile);
+        document.getElementById('open-profile-mobile').addEventListener('click', openProfile);
+        document.getElementById('close-profile-modal').addEventListener('click', function () {
+            document.getElementById('profile-modal').classList.add('hidden');
+        });
+        document.getElementById('save-profile-btn').addEventListener('click', function () {
+            const val = document.getElementById('profile-name-input').value.trim();
+            if (val) profile.name = val;
+            saveProfile();
+            renderTournamentsUI();
+            document.getElementById('profile-modal').classList.add('hidden');
+        });
+
+        // Boutons Échiquier & Pendule
+        document.getElementById('new-game-btn').addEventListener('click', function () { resetGame(false); });
+        document.getElementById('status-new-game').addEventListener('click', function () { resetGame(false); });
+        document.getElementById('overlay-new-game-btn').addEventListener('click', function () { resetGame(false); });
+        document.getElementById('flip-board-btn').addEventListener('click', function () {
+            state.flipped = !state.flipped;
+            renderBoard();
+        });
+        document.getElementById('time-control').addEventListener('change', function () {
+            if (!state.clock.started) resetClock();
+        });
+        document.getElementById('game-mode').addEventListener('change', function () {
+            updateCoachBanner();
+            updateMaterialAndTurn();
+        });
+        document.getElementById('toggle-clock-btn').addEventListener('click', function () {
+            state.clock.paused = !state.clock.paused;
+            state.clock.lastTick = performance.now();
+            syncClockUI();
+        });
+        document.getElementById('undo-btn').addEventListener('click', function () {
+            if (state.history.length === 0 || state.aiThinking) return;
+            const steps = (document.getElementById('game-mode').value === 'ai' && state.history.length >= 2 && state.turn === 'w') ? 2 : 1;
+            let snap = null;
+            for (let i = 0; i < steps; i++) {
+                if (state.history.length > 0) {
+                    snap = state.history.pop();
+                    state.moveNotations.pop();
+                }
+            }
+            if (snap) {
+                state.board = snap.board;
+                state.turn = snap.turn;
+                state.castling = snap.castling;
+                state.enPassant = snap.enPassant;
+                state.lastMove = snap.lastMove;
+                state.selected = null;
+                state.legalMoves = [];
+                state.gameOver = false;
+                state.resultRecorded = false;
+                document.getElementById('status-banner').className = 'banner hidden';
+                hideGameOverOverlay();
+                renderBoard();
+                renderHistory();
+            }
+        });
+        document.getElementById('resign-btn').addEventListener('click', function () {
+            if (state.gameOver) return;
+            state.gameOver = true;
+            state.aiThinking = false;
+            stopClock();
+            const isAI = document.getElementById('game-mode').value === 'ai';
+            const wasTourney = !!activeTournamentMatch;
+            let delta = null;
+            const banner = document.getElementById('status-banner');
+            document.getElementById('status-text').textContent = 'Vous avez abandonné la partie.';
+            banner.className = 'banner danger';
+            if (!state.resultRecorded && isAI) {
+                state.resultRecorded = true;
+                delta = recordMatchResult('loss', state.activeCoach.name, state.activeCoach.elo);
+                if (activeTournamentMatch) onTournamentGameFinished('loss');
+            }
+            showGameOverOverlay('⚑', 'Abandon', 'Vous avez abandonné la partie.', delta, wasTourney);
+            syncClockUI();
+        });
+        document.getElementById('resign-tourney-match-btn').addEventListener('click', function () {
+            if (!activeTournamentMatch || state.gameOver) return;
+            state.gameOver = true;
+            stopClock();
+            recordMatchResult('loss', state.activeCoach.name, state.activeCoach.elo);
+            onTournamentGameFinished('loss');
+            syncClockUI();
+        });
+
+        // Délégation Entraîneurs
+        document.getElementById('coaches-grid').addEventListener('click', function (e) {
+            const ch = e.target.closest('[data-challenge-coach]');
+            if (ch) {
+                const coach = COACHES.find(function (c) { return c.id === ch.dataset.challengeCoach; });
+                if (!coach) return;
+                state.activeCoach = coach;
+                document.getElementById('game-mode').value = 'ai';
+                document.getElementById('ai-difficulty').value = coach.aiLevel;
+                resetGame(false);
+                document.getElementById('jouer').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            const rt = e.target.closest('[data-retry-coach]');
+            if (rt) {
+                const coach = COACHES.find(function (c) { return c.id === rt.dataset.retryCoach; });
+                if (coach) fetchCoachPortrait(coach, true);
+                return;
+            }
+            const up = e.target.closest('[data-upload-coach]');
+            if (up) triggerLocalUpload(up.dataset.uploadCoach);
+        });
+
+        // Délégation UNIQUE Tournois (#tournois)
+        document.getElementById('tournois').addEventListener('click', function (e) {
+            const tab = e.target.closest('[data-tournament-tab]');
+            if (tab) {
+                tourneyStore.selectedId = tab.dataset.tournamentTab;
+                saveTourneyStore();
+                renderTournamentsUI();
+                return;
+            }
+            const act = e.target.closest('[data-action]');
+            if (!act) return;
+            const action = act.dataset.action;
+
+            if (action === 'view-bracket' || action === 'view-palmares') {
+                const showB = action === 'view-bracket';
+                document.getElementById('tourney-view-bracket').classList.toggle('hidden', !showB);
+                document.getElementById('tourney-view-palmares').classList.toggle('hidden', showB);
+                document.getElementById('tourney-tab-bracket-btn').classList.toggle('active', showB);
+                document.getElementById('tourney-tab-palmares-btn').classList.toggle('active', !showB);
+            } else if (action === 'play-match' || action === 'replay-draw') {
+                const tId = act.dataset.tourneyId || tourneyStore.selectedId;
+                const br = ensureBracket(tId);
+                br.lastDraw = false;
+                saveTourneyStore();
+                const cur = findCurrentMatch(br);
+                if (cur) startTournamentMatch(tId, cur.roundIndex, cur.matchIndex, cur.opponentId);
+            } else if (action === 'resign-match') {
+                const tId = act.dataset.tourneyId || tourneyStore.selectedId;
+                const br = ensureBracket(tId);
+                const cur = findCurrentMatch(br);
+                if (cur) {
+                    activeTournamentMatch = { tourneyId: tId, roundIndex: cur.roundIndex, matchIndex: cur.matchIndex, opponentId: cur.opponentId };
+                    onTournamentGameFinished('loss');
+                }
+            } else if (action === 'reset-tournament') {
+                const t = TOURNAMENTS.find(function (x) { return x.id === tourneyStore.selectedId; }) || TOURNAMENTS[0];
+                tourneyStore.brackets[t.id] = createBracket(t);
+                activeTournamentMatch = null;
+                updateTournamentMatchBadge();
+                saveTourneyStore();
+                renderTournamentsUI();
+            }
+        });
+
+        // Onglets Règles & Ouvertures
+        document.querySelectorAll('.rules-tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = btn.dataset.rulesTab;
+                document.querySelectorAll('.rules-tab-btn').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+                document.getElementById('tab-pieces').classList.toggle('hidden', target !== 'pieces');
+                document.getElementById('tab-special').classList.toggle('hidden', target !== 'special');
+                document.getElementById('tab-openings').classList.toggle('hidden', target !== 'openings');
+            });
+        });
+
+        /* ==================== DÉMARRAGE IMMÉDIAT ==================== */
+        document.querySelectorAll('[data-piece-svg]').forEach(function (el) {
+            el.innerHTML = getPieceSVG(el.getAttribute('data-piece-svg'));
+        });
+        syncProfileUI();
+        resetClock();
+        renderBoard();
+        renderHistory();
+        renderCoachesGrid();
+        renderTournamentsUI();
+        updateCoachBanner();
+        COACHES.forEach(function (c) { fetchCoachPortrait(c, false); });
+    })();
+    </script>
+</body>
+</html>
